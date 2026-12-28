@@ -98,9 +98,9 @@
       sandbox_master: sandboxCount >= 7,
       practitioner: journalCount >= 1,
       case_solver: caseCount >= 3,
-      case_master: caseCount >= 8,
-      scholar_12: doneIds.length >= 12,
-      grand_master: doneIds.length >= 24
+      case_master: caseCount >= 12,
+      scholar_12: doneIds.length >= 24,
+      grand_master: doneIds.length >= 48
     };
 
     data.BADGES.forEach(b => {

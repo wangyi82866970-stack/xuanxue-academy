@@ -15,9 +15,9 @@
   ];
 
   const WORKSHOP_META = [
-    { id: 'tarot', name: '引导式塔罗解牌工坊', icon: '🃏', desc: '抽牌 + 4 步自己练手解牌 + 导师拆解对照' },
+    { id: 'tarot', name: '78 张全副韦特塔罗工坊', icon: '🃏', desc: '全套 22 大牌 + 56 小牌、5 大牌阵与符号探照灯' },
     { id: 'iching', name: '易经古钱起卦工坊', icon: '🪙', desc: '三枚古钱六次摇卦，直观学懂本卦/动爻/变卦' },
-    { id: 'cases', name: '「你来断一断」实战考场', icon: '⚖️', desc: '10 道东西方真实生活情境案例闯关' }
+    { id: 'cases', name: '「你来断一断」32 案实战考场', icon: '⚖️', desc: '八大体系 × 每门 4 案，多步递进断盘训练' }
   ];
 
   const router = {
@@ -169,10 +169,10 @@
         </div>
 
         <div class="hero-content">
-          <div class="hero-eyebrow">✦ 零基础可学会 · 东西方八大体系全路线 · 理性观象</div>
+          <div class="hero-eyebrow">✦ 48 节精深图解微课 · 78 张经典韦特全副牌 · 32 道多步实战案例</div>
           <h1>在星辰与易象之间，<br/><span class="gold-grad">真正学懂东西方千年智慧</span></h1>
           <p class="hero-lead">
-            告别死记硬背与神棍玄乎！用 <strong>3 分钟闯关微课</strong> 打通底层逻辑，在 <strong>7 大可视化交互沙盒</strong> 亲手推演五行、64 卦、星盘、紫微与九宫，再到 <strong>实战工坊</strong> 亲手解牌断案。
+            告别浅尝辄止与神棍玄乎！用 <strong>48 节可视化闯关微课</strong> 从入门一路学到实战细解，在 <strong>7 大原理沙盒</strong> 亲手推演十神、64 卦、梅花体用、星盘相位与紫微三方，再到 <strong>78 张全副韦特工坊与 32 道多步考场</strong> 真正练成独立断盘功力！
           </p>
 
           <div class="hero-actions">

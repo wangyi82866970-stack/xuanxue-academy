@@ -742,6 +742,86 @@
   100% { transform: translate(var(--tx), var(--ty)) scale(1.1); opacity: 0; }
 }
 
+/* 16 宫廷牌 4x4 矩阵 & 卢恩五符十字 & 5牌阵紧凑排版 */
+.lv-court-grid {
+  display: grid;
+  grid-template-columns: 78px repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+
+.lv-ch {
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.lv-ch small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.68rem; }
+.lv-ch.row-h { text-align: left; font-size: 0.78rem; color: var(--text-main); }
+
+.lv-court-tile {
+  padding: 5px;
+  border-radius: 10px;
+  background: rgba(9, 15, 29, 0.88);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s;
+}
+
+.lv-court-tile img {
+  width: 100%;
+  aspect-ratio: 3 / 5.1;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}
+
+.lv-court-tile span { display: block; font-size: 0.72rem; color: var(--text-body); margin-top: 3px; }
+.lv-court-tile:hover, .lv-court-tile.active { border-color: var(--gold-bright); background: rgba(227, 190, 116, 0.18); transform: translateY(-2px); }
+.lv-court-tile.active span { color: var(--gold-bright); font-weight: 700; }
+
+.is-sel-mini img { border-color: var(--gold-bright) !important; box-shadow: 0 0 18px rgba(227, 190, 116, 0.45) !important; transform: translateY(-3px); }
+
+.lv-odin-cross {
+  display: grid;
+  grid-template-columns: repeat(3, 74px);
+  gap: 8px;
+  justify-content: center;
+}
+
+.lv-oc-cell {
+  height: 70px;
+  border-radius: 12px;
+  background: rgba(9, 15, 29, 0.88);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.lv-oc-cell span { font-size: 1.65rem; color: var(--gold-bright); line-height: 1.1; }
+.lv-oc-cell small { font-size: 0.68rem; color: var(--text-muted); }
+.lv-oc-cell.active { border-color: var(--gold-bright); background: rgba(227, 190, 116, 0.2); box-shadow: 0 0 14px rgba(227, 190, 116, 0.25); }
+
+.spread-tabs.spread-5 {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.tarot-slot.compact-slot { width: 205px; }
+.rws-sleeve.compact-sleeve { width: 152px; height: 260px; }
+
+.mini-chip.active-chip {
+  background: rgba(227, 190, 116, 0.2);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
 @media (max-width: 1020px) {
   .hero-rws-fan { display: none; }
 }

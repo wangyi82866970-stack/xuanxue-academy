@@ -26,6 +26,20 @@
     '癸水（阴水·春雨清露）：温柔敏锐、共情力强、润物细无声'
   ];
 
+  // 计算任意天干相对日主的精确「十神」名称
+  function getTenGodName(dayStemIdx, targetStemIdx) {
+    const elOrder = ['wood', 'fire', 'earth', 'metal', 'water'];
+    const dEl = elOrder.indexOf(STEM_ELEMENT[dayStemIdx]);
+    const tEl = elOrder.indexOf(STEM_ELEMENT[targetStemIdx]);
+    const samePol = (dayStemIdx % 2) === (targetStemIdx % 2);
+    const diff = (tEl - dEl + 5) % 5;
+    if (diff === 0) return samePol ? '比肩' : '劫财';
+    if (diff === 1) return samePol ? '食神' : '伤官';
+    if (diff === 2) return samePol ? '偏财' : '正财';
+    if (diff === 3) return samePol ? '七杀' : '正官';
+    return samePol ? '偏印' : '正印';
+  }
+
   // 精确计算公历日期的日干支（基准：2000-01-01 为 戊午日 = 甲子起第54位）
   function computeGanzhi(dateStr, hourVal) {
     const parts = (dateStr || '1996-08-14').split('-').map(Number);
@@ -64,10 +78,10 @@
 
     return {
       pillars: [
-        { name: '年柱', sub: '家族底色', stem: STEMS[yearStem], branch: BRANCHES[yearBranch], sEl: STEM_ELEMENT[yearStem], bEl: BRANCH_ELEMENT[yearBranch] },
-        { name: '月柱', sub: '气候环境', stem: STEMS[mStem], branch: BRANCHES[mBranch], sEl: STEM_ELEMENT[mStem], bEl: BRANCH_ELEMENT[mBranch] },
-        { name: '日柱', sub: '日主(你自己)', stem: STEMS[dayStem], branch: BRANCHES[dayBranch], sEl: STEM_ELEMENT[dayStem], bEl: BRANCH_ELEMENT[dayBranch], isSelf: true },
-        { name: '时柱', sub: '潜能与晚景', stem: STEMS[hStem], branch: BRANCHES[hBranch], sEl: STEM_ELEMENT[hStem], bEl: BRANCH_ELEMENT[hBranch] }
+        { name: '年柱', sub: '家族底色', tenGod: getTenGodName(dayStem, yearStem), stem: STEMS[yearStem], branch: BRANCHES[yearBranch], sEl: STEM_ELEMENT[yearStem], bEl: BRANCH_ELEMENT[yearBranch] },
+        { name: '月柱', sub: '气候环境', tenGod: getTenGodName(dayStem, mStem), stem: STEMS[mStem], branch: BRANCHES[mBranch], sEl: STEM_ELEMENT[mStem], bEl: BRANCH_ELEMENT[mBranch] },
+        { name: '日柱', sub: '日主(你自己)', tenGod: '日主(元男/女)', stem: STEMS[dayStem], branch: BRANCHES[dayBranch], sEl: STEM_ELEMENT[dayStem], bEl: BRANCH_ELEMENT[dayBranch], isSelf: true },
+        { name: '时柱', sub: '潜能与晚景', tenGod: getTenGodName(dayStem, hStem), stem: STEMS[hStem], branch: BRANCHES[hBranch], sEl: STEM_ELEMENT[hStem], bEl: BRANCH_ELEMENT[hBranch] }
       ],
       dayMasterStem: dayStem,
       dayMasterElement: STEM_ELEMENT[dayStem],
@@ -243,6 +257,7 @@
               <div class="pillar-card ${p.isSelf ? 'is-self' : ''}">
                 <div class="pillar-name">${p.name}</div>
                 <div class="pillar-sub">${p.sub}</div>
+                <div class="mini-chip" style="margin-bottom:6px;font-size:0.74rem;color:#f5d896;">${p.tenGod}</div>
                 <div class="pillar-char" style="color:${elMap[p.sEl].color}">${p.stem}</div>
                 <div class="pillar-char" style="color:${elMap[p.bEl].color}">${p.branch}</div>
                 <div class="pillar-els">${elMap[p.sEl].name} / ${elMap[p.bEl].name}</div>

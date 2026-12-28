@@ -202,9 +202,9 @@
     { id: 'sandbox_master', name: '全能造物主', icon: '❂', desc: '点亮全部 7 大交互沙盒' },
     { id: 'practitioner', name: '实战手账师', icon: '📜', desc: '在塔罗或起卦工坊记录第 1 篇实操解盘笔记' },
     { id: 'case_solver', name: '初试断案', icon: '⚖', desc: '在「你来断一断」实战考场通过 3 道案例' },
-    { id: 'case_master', name: '明眼断师', icon: '👁', desc: '在实战考场累计通关 8 道以上东西方案例' },
-    { id: 'scholar_12', name: '半壁通晓', icon: '📚', desc: '累计通关 12 节微课（总课程一半）' },
-    { id: 'grand_master', name: '星易宗师', icon: '✧', desc: '圆满通关东西方八大体系全部 24 节微课' }
+    { id: 'case_master', name: '明眼断师', icon: '👁', desc: '在实战考场累计通关 12 道以上东西方案例' },
+    { id: 'scholar_12', name: '半壁通晓', icon: '📚', desc: '累计通关 24 节微课（总课程一半）' },
+    { id: 'grand_master', name: '星易宗师', icon: '✧', desc: '圆满通关东西方八大体系全部 48 节精深微课' }
   ];
 
   window.XuanXue.DATA.STAGES = STAGES;

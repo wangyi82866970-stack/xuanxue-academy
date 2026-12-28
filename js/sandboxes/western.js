@@ -22,6 +22,17 @@
     let hNum = 7;
     let sunMonth = 8;
     let sunDay = 14;
+    let aspP1 = 'sun';
+    let aspP2 = 'mars';
+    let aspDeg = 90;
+
+    const ASPECT_INFO = {
+      0:   { sym: '☌', name: '0° 合相（强强融合）', orb: '±8°', col: '#f5d896', style: '两股行星能量高度捆绑放大，成为你盘中极具辨识度的超级亮点' },
+      60:  { sym: '⚹', name: '60° 六分相（机会共振）', orb: '±5°', col: '#4fd1c5', style: '带来轻松的协作机会与小确幸，只要稍微主动就能把潜力变现' },
+      90:  { sym: '□', name: '90° 四分相/刑（成长引擎）', orb: '±7°', col: '#fb7185', style: '产生明显的内在摩擦与不甘心，反而逼出超强突破行动与成长爆发力' },
+      120: { sym: '△', name: '120° 三分相/拱（顺流天赋）', orb: '±8°', col: '#38bdf8', style: '同元素好友毫不费力地默契配合，天生顺风顺水，唯防安于舒适圈' },
+      180: { sym: '☍', name: '180° 对分相/冲（两极拉扯）', orb: '±8°', col: '#fb923c', style: '在自我与外界/他人之间像拔河一样来回摆荡，终极功课是整合两端而非非此即彼' }
+    };
 
     function getSunSign(month, day) {
       const md = month * 100 + day;
@@ -162,6 +173,45 @@
             </div>
           </div>
         </div>
+
+        <div class="panel" style="margin-top:20px;">
+          <div class="panel-head">
+            <div>
+              <h3>⚡ 行星相位对话模拟器（含容许度 Orb 指导）</h3>
+              <p class="muted">任选两颗行星与相位角度，瞬间翻译星盘里红蓝连线背后的真实心理剧本！</p>
+            </div>
+          </div>
+          <div class="form-inline">
+            <label>行星 A
+              <select id="aspP1">
+                ${PLANETS.map(p => `<option value="${p.id}" ${p.id === aspP1 ? 'selected' : ''}>${p.symbol} ${p.name}</option>`).join('')}
+              </select>
+            </label>
+            <label>相位角度
+              <select id="aspDeg">
+                ${Object.entries(ASPECT_INFO).map(([deg, info]) => `<option value="${deg}" ${Number(deg) === aspDeg ? 'selected' : ''}>${info.sym} ${info.name}</option>`).join('')}
+              </select>
+            </label>
+            <label>行星 B
+              <select id="aspP2">
+                ${PLANETS.map(p => `<option value="${p.id}" ${p.id === aspP2 ? 'selected' : ''}>${p.symbol} ${p.name}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          ${(() => {
+            const pa = PLANETS.find(p => p.id === aspP1) || PLANETS[0];
+            const pb = PLANETS.find(p => p.id === aspP2) || PLANETS[4];
+            const ai = ASPECT_INFO[aspDeg];
+            return `
+              <div class="callout" style="border-color:${ai.col}66;background:rgba(9,15,29,0.78);">
+                <div class="callout-title" style="color:${ai.col}">
+                  ${pa.symbol} ${pa.name} ${ai.sym} ${pb.symbol} ${pb.name} · ${ai.name}（推荐容许度：${ai.orb}）
+                </div>
+                <p>当「<strong>${pa.name}（${pa.role}）</strong>」与「<strong>${pb.name}（${pb.role}）</strong>」形成 ${aspDeg}° 相位时：${ai.style}！</p>
+              </div>
+            `;
+          })()}
+        </div>
       `;
 
       container.querySelectorAll('[data-house]').forEach(g => {
@@ -170,6 +220,9 @@
       container.querySelector('#selPlanet').onchange = (e) => { pId = e.target.value; draw(); };
       container.querySelector('#selSign').onchange = (e) => { sId = e.target.value; draw(); };
       container.querySelector('#selHouse').onchange = (e) => { hNum = Number(e.target.value); draw(); };
+      container.querySelector('#aspP1').onchange = (e) => { aspP1 = e.target.value; draw(); };
+      container.querySelector('#aspP2').onchange = (e) => { aspP2 = e.target.value; draw(); };
+      container.querySelector('#aspDeg').onchange = (e) => { aspDeg = Number(e.target.value); draw(); };
       container.querySelector('#sunM').onchange = (e) => { sunMonth = Math.min(12, Math.max(1, Number(e.target.value) || 1)); draw(); };
       container.querySelector('#sunD').onchange = (e) => { sunDay = Math.min(31, Math.max(1, Number(e.target.value) || 1)); draw(); };
       container.querySelector('#btnApplySun').onclick = () => { pId = 'sun'; sId = mySun.id; draw(); };
