@@ -461,13 +461,13 @@ button, input, select, textarea {
   transition: width 0.35s ease;
 }
 
-/* 动效 */
+/* 动效（不保留 transform 终态，避免截断 fixed 弹窗定位上下文） */
 .fade-in {
-  animation: fadeUp 0.28s ease both;
+  animation: fadeUp 0.24s ease;
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 

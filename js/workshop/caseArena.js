@@ -1,14 +1,23 @@
 /* ==========================================================================
-   星易秘境 · 「你来断一断」真实情境实战考场 (workshop/caseArena.js)
+   星易秘境 · 「你来断一断」真实情境实战考场 2.0 (workshop/caseArena.js)
+   升级：证据板直接呈现经典韦特塔罗原画、古卢恩符石、易经卦符与通关星尘动效
    ========================================================================== */
 (function () {
   window.XuanXue = window.XuanXue || {};
   window.XuanXue.Workshops = window.XuanXue.Workshops || {};
 
+  // 为案例证据项自动匹配经典韦特原画或视觉图标
+  const CASE_TAROT_MAP = {
+    'case-tarot-career': [15, 12, 14],        // 恶魔、倒吊人、节制
+    'case-tarot-relationship': [18, 19],      // 月亮、太阳
+    'case-east-west-bridge': [null, 8]        // 易经风山渐 + 力量
+  };
+
   function renderCaseArena(container) {
     const DATA = window.XuanXue.DATA;
     const CASES = DATA.CASES;
     const DISCS = DATA.DISCIPLINES;
+    const ARCANA = DATA.MAJOR_ARCANA;
     const Store = window.XuanXue.Store;
 
     const discMap = {};
@@ -57,6 +66,7 @@
               ${list.map(c => {
                 const disc = discMap[c.disciplineId];
                 const done = !!state.completedCases[c.id];
+                const previewTarot = CASE_TAROT_MAP[c.id];
                 return `
                   <button class="case-card ${done ? 'is-done' : ''}" data-open-case="${c.id}">
                     <div class="case-card-top">
@@ -65,6 +75,11 @@
                     </div>
                     <h4>${c.title}</h4>
                     <p class="muted">${c.persona}</p>
+                    ${previewTarot ? `
+                      <div class="case-mini-rws-row">
+                        ${previewTarot.filter(id => id !== null).map(id => `<img src="${ARCANA[id].img}" alt="${ARCANA[id].name}" loading="lazy"/>`).join('')}
+                      </div>
+                    ` : ''}
                     <p class="case-preview">${c.scenario.slice(0, 62)}...</p>
                     <div class="case-cta">${done ? '再次复盘 →' : '开始实战断案 →'}</div>
                   </button>
@@ -85,6 +100,7 @@
 
       const c = CASES.find(item => item.id === activeCaseId);
       const disc = discMap[c.disciplineId];
+      const tarotIds = CASE_TAROT_MAP[c.id] || [];
 
       if (completionRes) {
         const nextCase = CASES.find(item => !state.completedCases[item.id] && item.id !== c.id);
@@ -131,9 +147,26 @@
 
           <div class="sandbox-grid two-col" style="margin-top:16px;">
             <div class="panel">
-              <h4>📋 问卜者档案与盘面证据</h4>
+              <h4>📋 问卜者档案与可视化证据板</h4>
               <div class="muted" style="margin-bottom:8px;">${c.persona}</div>
               <p style="line-height:1.8;">${c.scenario}</p>
+
+              ${tarotIds.some(x => x !== null) ? `
+                <div class="case-rws-board">
+                  ${c.evidence.map((ev, i) => {
+                    const tid = tarotIds[i];
+                    if (tid === null || tid === undefined) return '';
+                    const card = ARCANA[tid];
+                    return `
+                      <div class="case-rws-card">
+                        <span class="mini-chip">${ev.label}</span>
+                        <img src="${card.img}" alt="${card.name}"/>
+                        <strong>${card.roman} ${card.name}</strong>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
 
               <div class="evidence-list">
                 ${c.evidence.map(ev => `
@@ -205,6 +238,9 @@
             draw();
           } else {
             completionRes = Store.completeCase(c.id, correctCount, c.steps.length);
+            if (window.XuanXue.LessonEngine && window.XuanXue.LessonEngine.burstStardust) {
+              window.XuanXue.LessonEngine.burstStardust();
+            }
             draw();
           }
         };

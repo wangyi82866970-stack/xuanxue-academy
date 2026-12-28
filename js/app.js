@@ -161,6 +161,13 @@
           </svg>
         </div>
 
+        <div class="hero-rws-fan" id="heroRwsFan" title="点击进入 1909 经典韦特塔罗工坊">
+          <img src="assets/tarot/rws-00.jpg" alt="经典韦特 愚人" class="fan-c1"/>
+          <img src="assets/tarot/rws-17.jpg" alt="经典韦特 星星" class="fan-c2"/>
+          <img src="assets/tarot/rws-19.jpg" alt="经典韦特 太阳" class="fan-c3"/>
+          <span class="fan-caption">✦ 1909 经典韦特原画已内置</span>
+        </div>
+
         <div class="hero-content">
           <div class="hero-eyebrow">✦ 零基础可学会 · 东西方八大体系全路线 · 理性观象</div>
           <h1>在星辰与易象之间，<br/><span class="gold-grad">真正学懂东西方千年智慧</span></h1>
@@ -293,6 +300,8 @@
 
     main.querySelector('#btnContinueRec').onclick = () => openLesson(rec.lesson.id);
     main.querySelector('#btnHeroWorkshop').onclick = () => { router.view = 'workshop'; router.activeWorkshop = 'tarot'; renderApp(); };
+    const fanEl = main.querySelector('#heroRwsFan');
+    if (fanEl) fanEl.onclick = () => { router.view = 'workshop'; router.activeWorkshop = 'tarot'; renderApp(); };
     main.querySelector('#btnToggleExplore').onclick = () => {
       const nowFree = Store.toggleFreeExplore();
       showToast(nowFree ? '🔓 已开启全域探索模式，八大体系全部课节立即开放！' : '🎓 已恢复循序渐进分阶解锁模式');
@@ -605,6 +614,8 @@
   }
 
   function renderApp() {
+    const stalePortal = document.getElementById('rwsModalPortal');
+    if (stalePortal) stalePortal.remove();
     renderHeader();
     const main = document.getElementById('appMain');
     if (!main) return;
@@ -628,36 +639,70 @@
     }
   }
 
-  // 生成细腻低功耗星海画布
+  // 生成带微弱鼠标星轨连线的沉浸式星海画布
   function initStarfield() {
     const canvas = document.getElementById('starfieldCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     let stars = [];
+    const mouse = { x: -999, y: -999 };
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    }, { passive: true });
+    window.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
 
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const count = Math.min(110, Math.floor((canvas.width * canvas.height) / 15000));
+      const count = Math.min(125, Math.floor((canvas.width * canvas.height) / 13000));
       stars = Array.from({ length: count }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        r: Math.random() * 1.4 + 0.35,
-        a: Math.random() * 0.6 + 0.2,
+        vx: (Math.random() - 0.5) * 0.08,
+        vy: (Math.random() - 0.5) * 0.08,
+        r: Math.random() * 1.6 + 0.4,
+        a: Math.random() * 0.65 + 0.2,
         speed: Math.random() * 0.008 + 0.003,
         phase: Math.random() * Math.PI * 2,
-        tint: Math.random() < 0.25 ? '227,190,116' : Math.random() < 0.5 ? '167,139,250' : '226,232,240'
+        tint: Math.random() < 0.3 ? '227,190,116' : Math.random() < 0.55 ? '167,139,250' : '226,232,240'
       }));
     }
 
+    let lastFrame = 0;
     function draw(t) {
+      if (document.hidden) {
+        requestAnimationFrame(draw);
+        return;
+      }
+      if (t - lastFrame < 55) {
+        requestAnimationFrame(draw);
+        return;
+      }
+      lastFrame = t;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const s of stars) {
+        s.x = (s.x + s.vx * 2.4 + canvas.width) % canvas.width;
+        s.y = (s.y + s.vy * 2.4 + canvas.height) % canvas.height;
         const alpha = s.a * (0.55 + 0.45 * Math.sin(t * s.speed + s.phase));
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(${s.tint},${alpha.toFixed(3)})`;
         ctx.fill();
+
+        // 鼠标附近轻柔点亮星轨连线
+        const dx = s.x - mouse.x;
+        const dy = s.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 135) {
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = `rgba(227,190,116,${((1 - dist / 135) * 0.22).toFixed(3)})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
       }
       requestAnimationFrame(draw);
     }

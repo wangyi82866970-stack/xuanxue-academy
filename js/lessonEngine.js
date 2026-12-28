@@ -1,6 +1,6 @@
 /* ==========================================================================
-   星易秘境 · 闯关式微课与多题型随堂测验引擎 (lessonEngine.js)
-   支持：概念卡片步进 + 单选题 + 判断题 + 点击配对连线题 + 自动错题本
+   星易秘境 · 闯关式微课与多题型随堂测验引擎 2.0 (lessonEngine.js)
+   升级：内置每页专属动态可视化教具 + 配对连线 + 庆贺星尘粒子特效
    ========================================================================== */
 (function () {
   window.XuanXue = window.XuanXue || {};
@@ -22,9 +22,29 @@
       .replace(/"/g, '&quot;');
   }
 
+  function burstStardust() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#f5d896', '#e3be74', '#4fd1c5', '#a78bfa', '#fb7185'];
+    const wrap = document.createElement('div');
+    wrap.className = 'stardust-burst';
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement('span');
+      const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.3;
+      const dist = 60 + Math.random() * 140;
+      p.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
+      p.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist - 40)}px`);
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = `${(Math.random() * 0.14).toFixed(2)}s`;
+      wrap.appendChild(p);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(() => wrap.remove(), 1150);
+  }
+
   function renderLesson(container, lessonId, callbacks) {
     const DATA = window.XuanXue.DATA;
     const Store = window.XuanXue.Store;
+    const Visuals = window.XuanXue.LessonVisuals;
 
     let lesson = null;
     let discipline = null;
@@ -48,12 +68,11 @@
 
     const totalSteps = lesson.slides.length + lesson.quizzes.length;
     const session = {
-      phase: 'slides', // 'slides' | 'quiz' | 'complete'
+      phase: 'slides',
       slideIdx: 0,
       quizIdx: 0,
       correctCount: 0,
       quizAnswered: false,
-      quizMistakeRecorded: false,
       matchState: null,
       completionResult: null
     };
@@ -62,7 +81,7 @@
       const rightItems = shuffle(q.pairs.map((p, idx) => ({ idx, text: p.right })));
       session.matchState = {
         selectedLeft: null,
-        matched: {}, // leftIdx -> true
+        matched: {},
         rightItems,
         hadMistake: false,
         feedbackMsg: ''
@@ -91,16 +110,19 @@
         bodyHtml = `
           <div class="lesson-card fade-in">
             <div class="lesson-step-label">
-              <span class="step-pill">概念精讲 ${session.slideIdx + 1} / ${lesson.slides.length}</span>
-              <span class="muted">预计 ${escapeHtml(lesson.duration)} · 零基础大白话</span>
+              <span class="step-pill">图解微课 ${session.slideIdx + 1} / ${lesson.slides.length}</span>
+              <span class="muted">先玩上方互动图解，再扫一眼精华要点 · 预计 ${escapeHtml(lesson.duration)}</span>
             </div>
             <h2 class="lesson-slide-title">${escapeHtml(slide.title)}</h2>
             <p class="lesson-lead">${escapeHtml(slide.body)}</p>
 
-            <div class="lesson-points">
-              ${slide.points.map(pt => `
+            <!-- 专属动态可视化互动教具区 -->
+            <div id="lessonVisualSlot" class="lesson-visual-slot"></div>
+
+            <div class="lesson-points visual-grid">
+              ${slide.points.map((pt, idx) => `
                 <div class="lesson-point">
-                  <div class="lesson-point-label">${escapeHtml(pt.label)}</div>
+                  <div class="lesson-point-label"><span class="lp-num">${idx + 1}</span> ${escapeHtml(pt.label)}</div>
                   <div class="lesson-point-text">${escapeHtml(pt.text)}</div>
                 </div>
               `).join('')}
@@ -304,6 +326,12 @@
         </div>
       `;
 
+      // 挂载本页专属互动图解教具
+      if (session.phase === 'slides' && Visuals) {
+        const slot = container.querySelector('#lessonVisualSlot');
+        Visuals.mountVisual(slot, lesson.id, session.slideIdx);
+      }
+
       bindEvents();
     }
 
@@ -461,6 +489,7 @@
             } else {
               session.completionResult = Store.completeLesson(lesson.id, session.correctCount, lesson.quizzes.length);
               session.phase = 'complete';
+              burstStardust();
               draw();
             }
           };
@@ -491,5 +520,5 @@
     draw();
   }
 
-  window.XuanXue.LessonEngine = { renderLesson };
+  window.XuanXue.LessonEngine = { renderLesson, burstStardust };
 })();
