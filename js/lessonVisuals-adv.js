@@ -661,6 +661,18 @@
     'runes-13': renderOdinCrossDemo
   };
 
+  // 动态兜底路由：每周自动扩展的新微课（如 bazi-14, tarot-14, astro-15...）自动挂载专属互动教具！
+  const DISCIPLINE_DYNAMIC_POOL = {
+    tarot: [renderWands14, renderCups14, renderSwords14, renderPentacles14, renderTarotReversedLab, renderTarotElementDignity, renderTarotTriads, renderCourt16Matrix],
+    bazi: [renderBaziTreasuryLab, renderBaziStrengthScorer],
+    iching: [renderMeihuaMiniCalc],
+    ziwei: [renderZiweiSihuaSim],
+    fengshui: [renderFlyingStarsLab, renderBazhaiCalc],
+    astro: [renderAstroPatternsSvg],
+    num: [renderPinnacleTimeline],
+    runes: [renderOdinCrossDemo]
+  };
+
   if (window.XuanXue.LessonVisuals) {
     const origMount = window.XuanXue.LessonVisuals.mountVisual;
     window.XuanXue.LessonVisuals.mountVisual = function (slot, lessonId, slideIdx) {
@@ -673,6 +685,14 @@
       if (LESSON_LEVEL_MAP[lessonId]) {
         slot.innerHTML = '';
         LESSON_LEVEL_MAP[lessonId](slot);
+        return;
+      }
+      const m = /^([a-z]+)-(\d+)$/.exec(String(lessonId || ''));
+      if (m && Number(m[2]) >= 7 && DISCIPLINE_DYNAMIC_POOL[m[1]]) {
+        const pool = DISCIPLINE_DYNAMIC_POOL[m[1]];
+        const fn = pool[(Number(m[2]) + slideIdx) % pool.length];
+        slot.innerHTML = '';
+        fn(slot);
         return;
       }
       origMount(slot, lessonId, slideIdx);

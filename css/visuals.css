@@ -1218,6 +1218,90 @@
   border-style: solid;
 }
 
+.hero-top-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.hero-top-pills .hero-eyebrow { margin-bottom: 0; }
+
+.weekly-badge-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(79, 209, 197, 0.14);
+  border: 1px solid rgba(79, 209, 197, 0.45);
+  color: #5eead4;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.weekly-badge-btn:hover {
+  background: rgba(79, 209, 197, 0.24);
+  transform: translateY(-1px);
+  box-shadow: 0 0 16px rgba(79, 209, 197, 0.26);
+}
+
+.lr-new-tag {
+  display: inline-block;
+  font-style: normal;
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  margin-left: 5px;
+  border-radius: 99px;
+  background: rgba(79, 209, 197, 0.2);
+  color: #5eead4;
+  vertical-align: middle;
+}
+
+.weekly-modal-card {
+  max-width: 720px !important;
+  width: 92vw;
+  max-height: 82vh;
+  overflow-y: auto;
+}
+
+.weekly-packs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.weekly-pack-card {
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: rgba(9, 15, 29, 0.85);
+  border: 1px solid var(--border-subtle);
+}
+
+.wp-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wp-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.wp-jump-btn {
+  text-align: left;
+  transition: all 0.16s;
+}
+
+.wp-jump-btn:hover {
+  border-color: var(--gold-bright) !important;
+  transform: translateY(-1px);
+}
+
 @media (max-width: 1020px) {
   .hero-rws-fan { display: none; }
 }

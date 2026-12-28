@@ -1,0 +1,36 @@
+name: Weekly Content & Case Expansion Check
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 每周一凌晨 02:00 UTC (北京时间周一 10:00) 执行仓库题库完整性健康巡检
+    - cron: '0 2 * * 1'
+
+jobs:
+  integrity-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify curriculum, cases, and 78 Tarot assets
+        run: |
+          node - <<'JS'
+          const fs = require('fs');
+          const path = require('path');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+          global.window = { XuanXue: {} };
+          for (const s of scripts.filter(x => x.startsWith('js/data/'))) {
+            eval(fs.readFileSync(s, 'utf8'));
+          }
+          const D = global.window.XuanXue.DATA;
+          const totalLessons = D.DISCIPLINES.reduce((acc, d) => acc + (D.LESSONS[d.id] || []).length, 0);
+          const totalCases = (D.CASES || []).length;
+          const tarotImgs = fs.readdirSync('assets/tarot').filter(f => f.endsWith('.jpg')).length;
+          const packs = (D.WEEKLY_UPDATES && D.WEEKLY_UPDATES.packs || []).length;
+          console.log(`OK | Lessons: ${totalLessons} | Cases: ${totalCases} | Tarot images: ${tarotImgs} | Weekly packs: ${packs}`);
+          if (totalLessons < 104 || totalCases < 112 || tarotImgs !== 78) {
+            process.exit(1);
+          }
+          JS

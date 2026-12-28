@@ -153,7 +153,7 @@
         <div class="arena-mode-bar">
           <div>
             <h3 style="margin:0 0 4px;">⚖️ 「你来断一断」东西方 ${CASES.length} 案实战考场</h3>
-            <p class="muted" style="margin:0;">八大体系每门 14 案 · 80+ 案内置「🔄 举一反三变式追问」· 已通关 <strong>${solvedCount} / ${CASES.length}</strong> 案</p>
+            <p class="muted" style="margin:0;">八大体系持续每周自动扩充 · 内置「🔄 举一反三变式追问」· 已通关 <strong>${solvedCount} / ${CASES.length}</strong> 案</p>
           </div>
           <div class="arena-mode-tabs">
             <button type="button" class="btn btn-sm ${arenaMode === 'library' ? 'btn-gold' : 'btn-ghost'}" data-amode="library">📋 全库闯关 (${CASES.length})</button>
@@ -307,7 +307,7 @@
                 </button>
               </div>
 
-              <div class="muted" style="font-size:0.86rem;margin:14px 0 8px;">或指定单一体系精准特训（每门 14 案随机抽 5 案）：</div>
+              <div class="muted" style="font-size:0.86rem;margin:14px 0 8px;">或指定单一体系精准特训（每次随机抽 5 案）：</div>
               <div class="preset-tabs" style="justify-content:center;margin-bottom:20px;">
                 ${DISCS.map(d => `
                   <button type="button" class="mini-chip clickable ${examScope === d.id ? 'active-chip' : ''}" data-escope="${d.id}">${d.icon} ${d.name}专场</button>

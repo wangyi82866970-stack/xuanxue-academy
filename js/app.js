@@ -14,11 +14,14 @@
     { id: 'runes', name: '北欧 24 卢恩石阵', tradition: 'west', icon: 'ᚠ' }
   ];
 
-  const WORKSHOP_META = [
-    { id: 'tarot', name: '78 张全副韦特塔罗工坊', icon: '🃏', desc: '全套 22 大牌 + 56 小牌、5 大牌阵与符号探照灯' },
-    { id: 'iching', name: '易经古钱起卦工坊', icon: '🪙', desc: '三枚古钱六次摇卦，直观学懂本卦/动爻/变卦' },
-    { id: 'cases', name: '「你来断一断」112 案实战考场 & 模拟考', icon: '⚖️', desc: '八大体系 × 每门 14 案，含举一反三变式与随机 5 题考' }
-  ];
+  function getWorkshopMeta() {
+    const casesLen = (window.XuanXue.DATA && window.XuanXue.DATA.CASES) ? window.XuanXue.DATA.CASES.length : 112;
+    return [
+      { id: 'tarot', name: '78 张全副韦特塔罗工坊', icon: '🃏', desc: '全套 22 大牌 + 56 小牌、5 大牌阵与符号探照灯' },
+      { id: 'iching', name: '易经古钱起卦工坊', icon: '🪙', desc: '三枚古钱六次摇卦，直观学懂本卦/动爻/变卦' },
+      { id: 'cases', name: `「你来断一断」${casesLen} 案实战考场 & 模拟考`, icon: '⚖️', desc: '八大体系持续每周扩充，含举一反三变式与随机 5 题考' }
+    ];
+  }
 
   const router = {
     view: 'roadmap',       // 'roadmap' | 'lesson' | 'sandboxes' | 'workshop' | 'bridge' | 'profile'
@@ -144,6 +147,10 @@
     const state = Store.getState();
     const rankInfo = Store.getRank();
     const totalLessons = DATA.DISCIPLINES.reduce((acc, d) => acc + (DATA.LESSONS[d.id] || []).length, 0);
+    const eastLessons = DATA.DISCIPLINES.filter(d => d.tradition === 'east').reduce((acc, d) => acc + (DATA.LESSONS[d.id] || []).length, 0);
+    const westLessons = DATA.DISCIPLINES.filter(d => d.tradition === 'west').reduce((acc, d) => acc + (DATA.LESSONS[d.id] || []).length, 0);
+    const weeklyMeta = DATA.WEEKLY_UPDATES || { schedule: '每周日 20:00 (Asia/Shanghai)', quota: '+2 节微课 & +4 道实战案', packs: [] };
+    const packs = weeklyMeta.packs || [];
     const doneCount = Object.keys(state.completedLessons).length;
     const caseDoneCount = Object.keys(state.completedCases).length;
     const rec = findRecommendedNextLesson();
@@ -172,7 +179,12 @@
         </div>
 
         <div class="hero-content">
-          <div class="hero-eyebrow">✦ ${totalLessons} 节深度与举一反三微课 · 78 张全副经典韦特 · ${DATA.CASES.length} 道多步实战案例</div>
+          <div class="hero-top-pills">
+            <div class="hero-eyebrow">✦ ${totalLessons} 节深度与举一反三微课 · 78 张全副经典韦特 · ${DATA.CASES.length} 道多步实战案例</div>
+            <button type="button" class="weekly-badge-btn" id="btnOpenWeeklyLog" title="查看每周自动扩库计划与历史更新日志">
+              🌱 ${packs.length ? `每周自动更新 · 已更 ${packs.length} 期（最新 ${escapeHtml(packs[0].week)}）` : '已植入每周自动扩展引擎 · 每周日 20:00 自动扩库'}
+            </button>
+          </div>
           <h1>在星辰与易象之间，<br/><span class="gold-grad">真正学懂东西方千年智慧</span></h1>
           <p class="hero-lead">
             告别浅尝辄止与死记硬背！用 <strong>${totalLessons} 节可视化闯关与变式微课</strong> 从入门一路学到高阶举一反三，在 <strong>7 大原理沙盒</strong> 亲手推演十神、64 卦、梅花体用、星盘相位与紫微三方，再到 <strong>78 张全副韦特工坊与 ${DATA.CASES.length} 案实战考场（含随机模拟考）</strong> 练成独立断盘功力！
@@ -210,8 +222,8 @@
       <section class="roadmap-controls">
         <div class="rc-left">
           <button class="btn btn-sm ${router.roadmapFilter === 'all' ? 'btn-gold' : 'btn-ghost'}" data-rf="all">全部 8 大体系 (${totalLessons}课)</button>
-          <button class="btn btn-sm ${router.roadmapFilter === 'east' ? 'btn-primary' : 'btn-ghost'}" data-rf="east">☯ 东方体系 (52课)</button>
-          <button class="btn btn-sm ${router.roadmapFilter === 'west' ? 'btn-primary' : 'btn-ghost'}" data-rf="west">☉ 西方体系 (52课)</button>
+          <button class="btn btn-sm ${router.roadmapFilter === 'east' ? 'btn-primary' : 'btn-ghost'}" data-rf="east">☯ 东方体系 (${eastLessons}课)</button>
+          <button class="btn btn-sm ${router.roadmapFilter === 'west' ? 'btn-primary' : 'btn-ghost'}" data-rf="west">☉ 西方体系 (${westLessons}课)</button>
         </div>
         <div class="rc-search">
           <span class="si-ic">🔍</span>
@@ -335,11 +347,11 @@
                           <div class="disc-lesson-list">
                             ${visibleLessons.map(l => {
                               const isDone = !!state.completedLessons[l.id];
-                              const hasTrans = l.order === 13 || (l.slides || []).some(s => !!s.transfer);
+                              const hasTrans = l.order >= 13 || (l.slides || []).some(s => !!s.transfer);
                               return `
                                 <button type="button" class="lesson-row-btn ${isDone ? 'done' : ''}" data-open-lesson="${l.id}" ${!prog.unlocked ? 'disabled' : ''}>
                                   <span class="lr-idx">${isDone ? '✓' : l.order}</span>
-                                  <span class="lr-title">${escapeHtml(l.title)}${hasTrans ? ' <em class="lr-tr-tag">🔄 变式</em>' : ''}</span>
+                                  <span class="lr-title">${escapeHtml(l.title)}${l.weeklyPack ? ' <em class="lr-new-tag">🆕 周更</em>' : ''}${hasTrans ? ' <em class="lr-tr-tag">🔄 变式</em>' : ''}</span>
                                   <span class="lr-go">${isDone ? '复习' : '学习 →'}</span>
                                 </button>
                               `;
@@ -359,7 +371,7 @@
                           ⚙ 打开「${d.sandboxName}」
                         </button>
                         <button type="button" class="btn btn-sm btn-ghost" data-jump-target="workshop-cases">
-                          ⚖️ 14 案实战
+                          ⚖️ ${DATA.CASES.filter(c => c.disciplineId === d.id).length} 案实战
                         </button>
                       </div>
                     </article>
@@ -378,6 +390,8 @@
     main.querySelector('#btnHeroWorkshop').onclick = () => { router.view = 'workshop'; router.activeWorkshop = 'tarot'; renderApp(); };
     const fanEl = main.querySelector('#heroRwsFan');
     if (fanEl) fanEl.onclick = () => { router.view = 'workshop'; router.activeWorkshop = 'tarot'; renderApp(); };
+    const weeklyBtn = main.querySelector('#btnOpenWeeklyLog');
+    if (weeklyBtn) weeklyBtn.onclick = () => openWeeklyLogModal();
 
     const rmSearch = main.querySelector('#inpRoadmapSearch');
     if (rmSearch) {
@@ -483,7 +497,7 @@
       </div>
 
       <div class="workshop-switcher">
-        ${WORKSHOP_META.map(w => `
+        ${getWorkshopMeta().map(w => `
           <button class="ws-tab ${w.id === router.activeWorkshop ? 'active' : ''}" data-ws-select="${w.id}">
             <div class="ws-icon">${w.icon}</div>
             <div>
@@ -721,9 +735,112 @@
     };
   }
 
+  function openWeeklyLogModal() {
+    const old = document.getElementById('weeklyLogModalPortal');
+    if (old) old.remove();
+
+    const DATA = window.XuanXue.DATA;
+    const Store = window.XuanXue.Store;
+    const meta = DATA.WEEKLY_UPDATES || { schedule: '每周日 20:00 (Asia/Shanghai)', quota: '', packs: [] };
+    const packs = meta.packs || [];
+    const discMap = {};
+    (DATA.DISCIPLINES || []).forEach(d => { discMap[d.id] = d; });
+
+    const portal = document.createElement('div');
+    portal.id = 'weeklyLogModalPortal';
+    portal.className = 'rws-modal-backdrop';
+    portal.innerHTML = `
+      <div class="rws-modal-card weekly-modal-card" role="dialog" aria-modal="true">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+          <div>
+            <span class="tag tag-gold">🌱 自动内容生长引擎</span>
+            <h3 style="margin:6px 0 4px;">星易秘境 · 每周自动扩展日志</h3>
+            <p class="muted" style="margin:0;font-size:0.86rem;">计划节奏：<strong>${escapeHtml(meta.schedule)}</strong> ｜ 扩充定额：${escapeHtml(meta.quota)}</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" id="btnCloseWeeklyModal">✕ 关闭</button>
+        </div>
+
+        <div class="weekly-packs-list">
+          ${packs.length ? packs.map(p => `
+            <div class="weekly-pack-card">
+              <div class="wp-head">
+                <span class="tag tag-east">${escapeHtml(p.week)}</span>
+                <strong>${escapeHtml(p.title)}</strong>
+                <small class="muted" style="margin-left:auto;">${escapeHtml(p.date)}</small>
+              </div>
+              <p class="muted" style="margin:6px 0 10px;font-size:0.86rem;">${escapeHtml(p.summary)}</p>
+              <div class="wp-items">
+                ${(p.lessons || []).map(l => {
+                  const d = discMap[l.disciplineId];
+                  const unlocked = !d || Store.isStageUnlocked(d.stage);
+                  return `
+                    <button type="button" class="mini-chip clickable wp-jump-btn" data-wp-lesson="${escapeHtml(l.id)}" ${!unlocked ? 'title="开启全域探索即可直达"' : ''}>
+                      📘 ${d ? `${d.icon} ${d.name}` : l.disciplineId} · 第${l.order}课：${escapeHtml(l.title.slice(0, 22))}${l.title.length > 22 ? '…' : ''}
+                    </button>
+                  `;
+                }).join('')}
+                ${(p.cases || []).map(c => {
+                  const d = discMap[c.disciplineId];
+                  return `
+                    <button type="button" class="mini-chip clickable wp-jump-btn chip-transfer" data-wp-case="${escapeHtml(c.id)}">
+                      ⚖️ ${d ? `${d.icon} ${d.name}` : c.disciplineId}：${escapeHtml(c.title.slice(0, 20))}${c.title.length > 20 ? '…' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('') : `
+            <div class="empty-box muted">
+              ✨ 自动扩库引擎与校验发布脚本已全部就绪！<br/>
+              启用每周日 20:00 定时任务或完成首次试跑后，第一期周更扩展包（+2 节变式微课 & +4 道多步实战案例）将立刻展示在这里。
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+
+    function close() {
+      portal.remove();
+      document.removeEventListener('keydown', onEsc);
+    }
+    function onEsc(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onEsc);
+    portal.onclick = (e) => { if (e.target === portal) close(); };
+    portal.querySelector('#btnCloseWeeklyModal').onclick = close;
+
+    portal.querySelectorAll('[data-wp-lesson]').forEach(btn => {
+      btn.onclick = () => {
+        const lid = btn.getAttribute('data-wp-lesson');
+        if (!Store.getState().freeExplore) {
+          // 若处于未解锁阶，自动友好提示或打开
+          const did = lid.split('-')[0];
+          const d = discMap[did];
+          if (d && !Store.isStageUnlocked(d.stage)) {
+            Store.toggleFreeExplore();
+            showToast('🔓 已为你自动切换「全域探索模式」，直达本期周更新课！');
+          }
+        }
+        close();
+        openLesson(lid);
+      };
+    });
+    portal.querySelectorAll('[data-wp-case]').forEach(btn => {
+      btn.onclick = () => {
+        close();
+        router.view = 'workshop';
+        router.activeWorkshop = 'cases';
+        renderApp();
+      };
+    });
+
+    document.body.appendChild(portal);
+  }
+
   function renderApp() {
     const stalePortal = document.getElementById('rwsModalPortal');
     if (stalePortal) stalePortal.remove();
+    const staleWeekly = document.getElementById('weeklyLogModalPortal');
+    if (staleWeekly) staleWeekly.remove();
     renderHeader();
     const main = document.getElementById('appMain');
     if (!main) return;
