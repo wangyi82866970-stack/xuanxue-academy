@@ -17,7 +17,7 @@
   const WORKSHOP_META = [
     { id: 'tarot', name: '78 张全副韦特塔罗工坊', icon: '🃏', desc: '全套 22 大牌 + 56 小牌、5 大牌阵与符号探照灯' },
     { id: 'iching', name: '易经古钱起卦工坊', icon: '🪙', desc: '三枚古钱六次摇卦，直观学懂本卦/动爻/变卦' },
-    { id: 'cases', name: '「你来断一断」32 案实战考场', icon: '⚖️', desc: '八大体系 × 每门 4 案，多步递进断盘训练' }
+    { id: 'cases', name: '「你来断一断」112 案实战考场 & 模拟考', icon: '⚖️', desc: '八大体系 × 每门 14 案，含举一反三变式与随机 5 题考' }
   ];
 
   const router = {
@@ -25,7 +25,10 @@
     activeLessonId: null,
     activeSandbox: 'wuxing',
     activeWorkshop: 'tarot',
-    roadmapFilter: 'all'   // 'all' | 'east' | 'west'
+    roadmapFilter: 'all',  // 'all' | 'east' | 'west'
+    roadmapSearch: '',
+    discTrackTab: {},      // { [discId]: 'all' | 'base' | 'adv' | 'deep' | 'transfer' }
+    discExpanded: {}       // { [discId]: boolean }
   };
 
   function escapeHtml(s) {
@@ -169,17 +172,18 @@
         </div>
 
         <div class="hero-content">
-          <div class="hero-eyebrow">✦ 48 节精深图解微课 · 78 张经典韦特全副牌 · 32 道多步实战案例</div>
+          <div class="hero-eyebrow">✦ ${totalLessons} 节深度与举一反三微课 · 78 张全副经典韦特 · ${DATA.CASES.length} 道多步实战案例</div>
           <h1>在星辰与易象之间，<br/><span class="gold-grad">真正学懂东西方千年智慧</span></h1>
           <p class="hero-lead">
-            告别浅尝辄止与神棍玄乎！用 <strong>48 节可视化闯关微课</strong> 从入门一路学到实战细解，在 <strong>7 大原理沙盒</strong> 亲手推演十神、64 卦、梅花体用、星盘相位与紫微三方，再到 <strong>78 张全副韦特工坊与 32 道多步考场</strong> 真正练成独立断盘功力！
+            告别浅尝辄止与死记硬背！用 <strong>${totalLessons} 节可视化闯关与变式微课</strong> 从入门一路学到高阶举一反三，在 <strong>7 大原理沙盒</strong> 亲手推演十神、64 卦、梅花体用、星盘相位与紫微三方，再到 <strong>78 张全副韦特工坊与 ${DATA.CASES.length} 案实战考场（含随机模拟考）</strong> 练成独立断盘功力！
           </p>
 
           <div class="hero-actions">
             <button class="btn btn-gold btn-lg" id="btnContinueRec">
               ▶ ${doneCount === 0 ? '从第 1 课启程' : '继续下一课'}：${rec.discipline.name} · 第 ${rec.lesson.order} 课
             </button>
-            <button class="btn btn-ghost btn-lg" id="btnHeroWorkshop">🃏 直接试玩塔罗 / 起卦工坊</button>
+            <button class="btn btn-primary btn-lg" id="btnHeroCases">⚖️ 进入 ${DATA.CASES.length} 案实战考场 & 模拟考</button>
+            <button class="btn btn-ghost btn-lg" id="btnHeroWorkshop">🃏 78 张韦特塔罗工坊</button>
           </div>
 
           <div class="hero-metrics">
@@ -205,9 +209,14 @@
 
       <section class="roadmap-controls">
         <div class="rc-left">
-          <button class="btn btn-sm ${router.roadmapFilter === 'all' ? 'btn-gold' : 'btn-ghost'}" data-rf="all">全部 8 大体系</button>
-          <button class="btn btn-sm ${router.roadmapFilter === 'east' ? 'btn-primary' : 'btn-ghost'}" data-rf="east">☯ 东方体系 (4)</button>
-          <button class="btn btn-sm ${router.roadmapFilter === 'west' ? 'btn-primary' : 'btn-ghost'}" data-rf="west">☉ 西方体系 (4)</button>
+          <button class="btn btn-sm ${router.roadmapFilter === 'all' ? 'btn-gold' : 'btn-ghost'}" data-rf="all">全部 8 大体系 (${totalLessons}课)</button>
+          <button class="btn btn-sm ${router.roadmapFilter === 'east' ? 'btn-primary' : 'btn-ghost'}" data-rf="east">☯ 东方体系 (52课)</button>
+          <button class="btn btn-sm ${router.roadmapFilter === 'west' ? 'btn-primary' : 'btn-ghost'}" data-rf="west">☉ 西方体系 (52课)</button>
+        </div>
+        <div class="rc-search">
+          <span class="si-ic">🔍</span>
+          <input type="text" id="inpRoadmapSearch" value="${escapeHtml(router.roadmapSearch)}" placeholder="速查 ${totalLessons} 节微课（如：藏干、权杖、飞宫、流年、举一反三...）"/>
+          ${router.roadmapSearch ? `<button type="button" class="si-clear" id="btnClearRoadmapSearch">✕</button>` : ''}
         </div>
         <div class="rc-right">
           <button class="mode-switch ${state.freeExplore ? 'is-free' : ''}" id="btnToggleExplore" title="切换分阶段闯关或自由预览全部八大体系">
@@ -216,6 +225,38 @@
           </button>
         </div>
       </section>
+
+      ${(() => {
+        const q = router.roadmapSearch.trim().toLowerCase();
+        if (!q) return '';
+        const hits = [];
+        DATA.DISCIPLINES.forEach(d => {
+          const unlocked = Store.isStageUnlocked(d.stage);
+          (DATA.LESSONS[d.id] || []).forEach(l => {
+            const hay = `${d.name} ${l.title} ${(l.slides || []).map(s => s.title).join(' ')}`.toLowerCase();
+            if (hay.includes(q)) hits.push({ d, l, unlocked });
+          });
+        });
+        return `
+          <section class="panel roadmap-search-results fade-in">
+            <div class="panel-head" style="margin-bottom:10px;">
+              <div><strong>🔍 微课精准检索结果（命中 ${hits.length} 节）</strong></div>
+              <button type="button" class="btn btn-sm btn-ghost" id="btnCloseSearchPanel">清空搜索</button>
+            </div>
+            ${hits.length ? `
+              <div class="search-lesson-grid">
+                ${hits.slice(0, 24).map(({ d, l, unlocked }) => `
+                  <button type="button" class="lesson-row-btn ${state.completedLessons[l.id] ? 'done' : ''}" data-open-lesson="${l.id}" ${!unlocked ? 'disabled' : ''}>
+                    <span class="tag ${d.tradition === 'east' ? 'tag-east' : 'tag-west'}" style="flex-shrink:0;">${d.icon} ${d.name} ${l.order}</span>
+                    <span class="lr-title">${escapeHtml(l.title)}</span>
+                    <span class="lr-go">${!unlocked ? '🔒 需解锁' : state.completedLessons[l.id] ? '复习' : '学习 →'}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : `<div class="muted">没有找到包含「${escapeHtml(router.roadmapSearch)}」的课程，换个关键词试试吧！</div>`}
+          </section>
+        `;
+      })()}
 
       <div class="stages-stack">
         ${DATA.STAGES.map(st => {
@@ -270,22 +311,55 @@
                         <span class="muted">${dDone}/${lessons.length} 课</span>
                       </div>
 
-                      <div class="disc-lesson-list">
-                        ${lessons.map(l => {
-                          const isDone = !!state.completedLessons[l.id];
-                          return `
-                            <button class="lesson-row-btn ${isDone ? 'done' : ''}" data-open-lesson="${l.id}" ${!prog.unlocked ? 'disabled' : ''}>
-                              <span class="lr-idx">${isDone ? '✓' : l.order}</span>
-                              <span class="lr-title">${l.title}</span>
-                              <span class="lr-go">${isDone ? '复习' : '学习 →'}</span>
+                      ${(() => {
+                        const curTab = router.discTrackTab[d.id] || 'all';
+                        const isExp = !!router.discExpanded[d.id];
+                        let filteredLessons = lessons;
+                        if (curTab === 'base') filteredLessons = lessons.filter(l => l.order <= 3);
+                        else if (curTab === 'adv') filteredLessons = lessons.filter(l => l.order >= 4 && l.order <= 6);
+                        else if (curTab === 'deep') filteredLessons = lessons.filter(l => l.order >= 7 && l.order <= 12);
+                        else if (curTab === 'transfer') filteredLessons = lessons.filter(l => l.order >= 13);
+
+                        const visibleLessons = (curTab === 'all' && !isExp) ? filteredLessons.slice(0, 4) : filteredLessons;
+                        const hiddenCount = filteredLessons.length - visibleLessons.length;
+
+                        return `
+                          <div class="disc-track-tabs">
+                            <button type="button" class="dt-pill ${curTab === 'all' ? 'active' : ''}" data-dtab="${d.id}:all">全部(${lessons.length})</button>
+                            <button type="button" class="dt-pill ${curTab === 'base' ? 'active' : ''}" data-dtab="${d.id}:base">筑基 1-3</button>
+                            <button type="button" class="dt-pill ${curTab === 'adv' ? 'active' : ''}" data-dtab="${d.id}:adv">进阶 4-6</button>
+                            <button type="button" class="dt-pill ${curTab === 'deep' ? 'active' : ''}" data-dtab="${d.id}:deep">精研 7-12</button>
+                            <button type="button" class="dt-pill ${curTab === 'transfer' ? 'active' : ''}" data-dtab="${d.id}:transfer">🔄 举一反三</button>
+                          </div>
+
+                          <div class="disc-lesson-list">
+                            ${visibleLessons.map(l => {
+                              const isDone = !!state.completedLessons[l.id];
+                              const hasTrans = l.order === 13 || (l.slides || []).some(s => !!s.transfer);
+                              return `
+                                <button type="button" class="lesson-row-btn ${isDone ? 'done' : ''}" data-open-lesson="${l.id}" ${!prog.unlocked ? 'disabled' : ''}>
+                                  <span class="lr-idx">${isDone ? '✓' : l.order}</span>
+                                  <span class="lr-title">${escapeHtml(l.title)}${hasTrans ? ' <em class="lr-tr-tag">🔄 变式</em>' : ''}</span>
+                                  <span class="lr-go">${isDone ? '复习' : '学习 →'}</span>
+                                </button>
+                              `;
+                            }).join('')}
+                          </div>
+
+                          ${curTab === 'all' && lessons.length > 4 ? `
+                            <button type="button" class="disc-expand-btn" data-dexp="${d.id}">
+                              ${isExp ? '▴ 收起课节列表' : `▾ 展开剩余 ${hiddenCount} 节精深与举一反三课（共 ${lessons.length} 课）`}
                             </button>
-                          `;
-                        }).join('')}
-                      </div>
+                          ` : ''}
+                        `;
+                      })()}
 
                       <div class="disc-footer">
-                        <button class="btn btn-sm btn-ghost" data-jump-target="${d.sandboxId}">
+                        <button type="button" class="btn btn-sm btn-ghost" data-jump-target="${d.sandboxId}">
                           ⚙ 打开「${d.sandboxName}」
+                        </button>
+                        <button type="button" class="btn btn-sm btn-ghost" data-jump-target="workshop-cases">
+                          ⚖️ 14 案实战
                         </button>
                       </div>
                     </article>
@@ -299,9 +373,43 @@
     `;
 
     main.querySelector('#btnContinueRec').onclick = () => openLesson(rec.lesson.id);
+    const heroCasesBtn = main.querySelector('#btnHeroCases');
+    if (heroCasesBtn) heroCasesBtn.onclick = () => { router.view = 'workshop'; router.activeWorkshop = 'cases'; renderApp(); };
     main.querySelector('#btnHeroWorkshop').onclick = () => { router.view = 'workshop'; router.activeWorkshop = 'tarot'; renderApp(); };
     const fanEl = main.querySelector('#heroRwsFan');
     if (fanEl) fanEl.onclick = () => { router.view = 'workshop'; router.activeWorkshop = 'tarot'; renderApp(); };
+
+    const rmSearch = main.querySelector('#inpRoadmapSearch');
+    if (rmSearch) {
+      rmSearch.oninput = (e) => {
+        router.roadmapSearch = e.target.value;
+        renderApp();
+        const restored = document.getElementById('inpRoadmapSearch');
+        if (restored) {
+          restored.focus();
+          restored.setSelectionRange(restored.value.length, restored.value.length);
+        }
+      };
+    }
+    const clrRm = main.querySelector('#btnClearRoadmapSearch');
+    if (clrRm) clrRm.onclick = () => { router.roadmapSearch = ''; renderApp(); };
+    const closeSp = main.querySelector('#btnCloseSearchPanel');
+    if (closeSp) closeSp.onclick = () => { router.roadmapSearch = ''; renderApp(); };
+
+    main.querySelectorAll('[data-dtab]').forEach(btn => {
+      btn.onclick = () => {
+        const [did, tab] = btn.getAttribute('data-dtab').split(':');
+        router.discTrackTab[did] = tab;
+        renderApp();
+      };
+    });
+    main.querySelectorAll('[data-dexp]').forEach(btn => {
+      btn.onclick = () => {
+        const did = btn.getAttribute('data-dexp');
+        router.discExpanded[did] = !router.discExpanded[did];
+        renderApp();
+      };
+    });
     main.querySelector('#btnToggleExplore').onclick = () => {
       const nowFree = Store.toggleFreeExplore();
       showToast(nowFree ? '🔓 已开启全域探索模式，八大体系全部课节立即开放！' : '🎓 已恢复循序渐进分阶解锁模式');

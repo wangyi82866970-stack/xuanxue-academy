@@ -197,14 +197,16 @@
   const BADGES = [
     { id: 'first_lesson', name: '初窥星门', icon: '✦', desc: '完成你的第 1 节玄学微课' },
     { id: 'east_west_bridge', name: '东西合璧', icon: '☯', desc: '同时完成至少 1 节东方与 1 节西方微课' },
-    { id: 'stage1_clear', name: '筑基圆满', icon: '☽', desc: '完成第一阶「五行八字」与「塔罗牌」共 4 节以上微课' },
+    { id: 'stage1_clear', name: '筑基圆满', icon: '☽', desc: '完成第一阶「五行八字」与「塔罗牌」共 6 节以上微课' },
     { id: 'sandbox_explorer', name: '原理实验家', icon: '⚙', desc: '亲手体验过 3 个以上可视化交互沙盒' },
     { id: 'sandbox_master', name: '全能造物主', icon: '❂', desc: '点亮全部 7 大交互沙盒' },
     { id: 'practitioner', name: '实战手账师', icon: '📜', desc: '在塔罗或起卦工坊记录第 1 篇实操解盘笔记' },
     { id: 'case_solver', name: '初试断案', icon: '⚖', desc: '在「你来断一断」实战考场通过 3 道案例' },
-    { id: 'case_master', name: '明眼断师', icon: '👁', desc: '在实战考场累计通关 12 道以上东西方案例' },
-    { id: 'scholar_12', name: '半壁通晓', icon: '📚', desc: '累计通关 24 节微课（总课程一半）' },
-    { id: 'grand_master', name: '星易宗师', icon: '✧', desc: '圆满通关东西方八大体系全部 48 节精深微课' }
+    { id: 'case_master', name: '明眼断师', icon: '👁', desc: '在实战考场累计通关 20 道以上东西方案例' },
+    { id: 'transfer_adept', name: '举一反三', icon: '🔄', desc: '在实战考场累计通关 50 道以上变式断案' },
+    { id: 'case_legend', name: '百案宗师', icon: '👑', desc: '在实战考场突破 100 道真实多步实战案例！' },
+    { id: 'scholar_12', name: '半壁通晓', icon: '📚', desc: '累计通关 52 节微课（104 节总课表过半）' },
+    { id: 'grand_master', name: '星易宗师', icon: '✧', desc: '圆满通关东西方八大体系全部 104 节精深微课' }
   ];
 
   window.XuanXue.DATA.STAGES = STAGES;

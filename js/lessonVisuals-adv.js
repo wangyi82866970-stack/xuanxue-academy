@@ -420,34 +420,245 @@
     draw();
   }
 
-  // 挂接到 LessonVisuals（包裹原 mountVisual 以无缝覆盖全部 48 课！）
+  // 11. 经典韦特 14 张全花色互动逐阶画廊（tarot-7 权杖 / tarot-8 圣杯 / tarot-9 宝剑 / tarot-10 星币）
+  function makeSuit14Gallery(suitKey, title) {
+    return function (el) {
+      const MINOR = (window.XuanXue.DATA.MINOR_ARCANA || []).filter(c => c.suit === suitKey);
+      if (!MINOR.length) return;
+      let picked = MINOR[0];
+      function draw() {
+        el.innerHTML = `
+          <div class="lv-stage">
+            <div class="lv-hint">${title} — 点击任意一张经典 1909 韦特原画，对照 1–10 演进与宫廷四将细节：</div>
+            <div class="lv-suit14-grid">
+              ${MINOR.map(c => `
+                <button type="button" class="lv-suit14-tile ${picked.id === c.id ? 'active' : ''}" data-s14="${c.id}">
+                  <img src="${c.img}" alt="${c.name}" loading="lazy"/>
+                  <span>${c.name.replace(/权杖|圣杯|宝剑|星币/, '')}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="lv-caption-box gold-glow" style="margin-top:14px;">
+              <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+                <img src="${picked.img}" alt="${picked.name}" style="width:76px;border-radius:8px;border:1.5px solid #e3be74;"/>
+                <div style="flex:1;min-width:210px;">
+                  <strong>${picked.suitIcon} ${picked.name}（${picked.en} · ${picked.astro}）</strong>
+                  <p style="margin:4px 0;"><strong>正位：</strong>${picked.upright.join(' · ')} ｜ <strong style="color:#fb7185;">逆位：</strong>${picked.reversed.join(' · ')}</p>
+                  <p class="muted" style="font-size:0.84rem;margin:2px 0;">👁 画面精解：${picked.visual}</p>
+                  <p class="muted" style="font-size:0.84rem;margin:2px 0;">💡 行动建议：${picked.advice}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        el.querySelectorAll('[data-s14]').forEach(b => {
+          b.onclick = () => { picked = MINOR.find(x => x.id === Number(b.getAttribute('data-s14'))) || MINOR[0]; draw(); };
+        });
+      }
+      draw();
+    };
+  }
+
+  // 12. 塔罗逆位三态动态诊断台 (tarot-11)
+  function renderTarotReversedLab(el) {
+    const DECK = window.XuanXue.DATA.FULL_TAROT_DECK || [];
+    const samples = [
+      { id: 31, name: '权杖十（逆位）', mode: '能量过载/被迫松手', up: '独自咬牙扛下十根重担', rev: '终于撑不住选择卸货放权，或拒绝再当冤大头！', tip: '把逆位看成「减负契机」而非单纯倒霉！' },
+      { id: 16, name: '高塔（逆位）', mode: '能量延迟/内压抗拒', up: '外界突发剧变拆掉旧壳', rev: '明知旧结构已松动却死死硬扛延迟爆发，宜主动拆改！', tip: '主动变革远比被动崩盘体面十倍！' },
+      { id: 67, name: '星币四（逆位）', mode: '过度收缩 ↔ 失控松手', up: '死攥金币极度抠门怕流失', rev: '要么开始舍得投入流通，要么走向月光挥霍失控！', tip: '一定要结合问卜者当下现状判断是哪一端！' },
+      { id: 19, name: '太阳（逆位）', mode: '能量受阻/内在收敛', up: '坦荡耀眼、万众瞩目成功', rev: '并非彻底失败，而是暂时云层遮日、自信略低或喜讯稍延迟！', tip: '大吉牌逆位大多只是打折或延后，绝别恐吓自己！' }
+    ];
+    let sel = 0;
+    function draw() {
+      const s = samples[sel];
+      const card = DECK[s.id];
+      el.innerHTML = `
+        <div class="lv-stage">
+          <div class="lv-hint">🙃 告别机械把逆位翻译成「反义词大凶」！点击切换 4 张经典韦特牌体验「逆位三态诊断」：</div>
+          <div class="lv-toggle-bar">
+            ${samples.map((it, i) => `<button type="button" class="lv-seg ${i === sel ? 'active gold' : ''}" data-rv="${i}">${it.name}</button>`).join('')}
+          </div>
+          <div class="lv-caption-box gold-glow">
+            <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+              ${card ? `<img src="${card.img}" alt="${card.name}" class="is-rot-180" style="width:74px;border-radius:8px;border:1.5px solid #fb7185;"/>` : ''}
+              <div style="flex:1;min-width:210px;">
+                <span class="tag tag-west">逆位类型：${s.mode}</span>
+                <p style="margin:6px 0 3px;"><strong>正位常态：</strong>${s.up}</p>
+                <p style="margin:3px 0;"><strong>逆位真解：</strong>${s.rev}</p>
+                <p class="muted" style="font-size:0.84rem;margin-top:4px;">✦ 实战金律：${s.tip}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      el.querySelectorAll('[data-rv]').forEach(b => { b.onclick = () => { sel = Number(b.getAttribute('data-rv')); draw(); }; });
+    }
+    draw();
+  }
+
+  // 13. 紫微四化（禄权科忌）动态联动演示台 (ziwei-7..13)
+  function renderZiweiSihuaSim(el) {
+    const items = [
+      { k: 'lu', badge: '🟢 化禄 · 机遇与顺流', col: '#34d399', palace: '落财帛/官禄/迁移', desc: '代表源头活水、好人缘、自然变现与轻松机会——顺着化禄宫位主动发力，事半功倍！', twist: '反面提醒：双禄太旺易安逸贪多，忌把顺风红利误当永恒能力！' },
+      { k: 'quan', badge: '🔥 化权 · 掌权与魄力', col: '#f59e0b', palace: '落命宫/官禄/田宅', desc: '代表专业话语权、独当一面、雷厉风行拿结果——最利竞聘晋升、谈判主导与硬核创业！', twist: '反面提醒：化权落夫妻或交友易显强势控制，学会刚柔并济！' },
+      { k: 'ke', badge: '💎 化科 · 贵人与口碑', col: '#38bdf8', palace: '落命宫/迁移/福德', desc: '第一解厄救星！代表好名声、考试考证、专业背书与危机时恰巧伸手拉一把的贵人！', twist: '反面提醒：化科重体面爱惜羽毛，关键决策别因太要面子犹豫错失良机！' },
+      { k: 'ji', badge: '⚡ 化忌 · 执念与风控口', col: '#fb7185', palace: '落交友/疾厄/财帛', desc: '绝非宿命诅咒，而是「最在意、最容易漏水或纠结的短板提示器」——看清化忌在哪个宫，就用铁律锁死那个坑！', twist: '反面进阶：化忌落官禄/田宅反而能让人极度专精死磕，越沉淀越成专家！' }
+    ];
+    let sel = 0;
+    function draw() {
+      const it = items[sel];
+      el.innerHTML = `
+        <div class="lv-stage">
+          <div class="lv-hint">✦ 点击切换紫微「禄・权・科・忌」四化引擎，看懂本命/大限/流年能量流向：</div>
+          <div class="lv-toggle-bar">
+            ${items.map((x, i) => `<button type="button" class="lv-seg ${i === sel ? 'active gold' : ''}" data-sh="${i}">${x.badge.split(' · ')[0]}</button>`).join('')}
+          </div>
+          <div class="lv-caption-box" style="border-left:3px solid ${it.col}">
+            <strong style="color:${it.col}">${it.badge}（常见高频：${it.palace}）</strong>
+            <p style="margin:6px 0;">${it.desc}</p>
+            <p class="muted" style="font-size:0.84rem;">🔄 举一反三：${it.twist}</p>
+          </div>
+        </div>
+      `;
+      el.querySelectorAll('[data-sh]').forEach(b => { b.onclick = () => { sel = Number(b.getAttribute('data-sh')); draw(); }; });
+    }
+    draw();
+  }
+
+  // 14. 地支四墓库 & 十二长生速查交互台 (bazi-7..13)
+  function renderBaziTreasuryLab(el) {
+    const tombs = [
+      { zhi: '辰（水库）', el: '藏戊土·乙木·癸水', clash: '戌土冲开', meaning: '财/官/印为水者：藏智慧现金流与大格局资源，逢戌冲主大流动！' },
+      { zhi: '戌（火库）', el: '藏戊土·辛金·丁火', clash: '辰土冲开', meaning: '财/官/印为火者：藏曝光名声、能源科技与爆发热钱，身强逢辰冲大发！' },
+      { zhi: '丑（金库）', el: '藏己土·癸水·辛金', clash: '未土冲开', meaning: '财/官/印为金者：藏金融制度、硬核资产与精密技艺，逢未冲现真金！' },
+      { zhi: '未（木库）', el: '藏己土·丁火·乙木', clash: '丑土冲开', meaning: '财/官/印为木者：藏文创教育、人脉生态与成长股，逢丑冲破土变现！' }
+    ];
+    let sel = 0;
+    function draw() {
+      const t = tombs[sel];
+      el.innerHTML = `
+        <div class="lv-stage">
+          <div class="lv-hint">🏛 点击四墓库（辰戌丑未），秒懂地支「藏干底牌」与「身强/身弱逢冲」举一反三规律：</div>
+          <div class="lv-toggle-bar">
+            ${tombs.map((x, i) => `<button type="button" class="lv-seg ${i === sel ? 'active gold' : ''}" data-tb="${i}">${x.zhi}</button>`).join('')}
+          </div>
+          <div class="lv-caption-box gold-glow">
+            <strong>${t.zhi} · ${t.el}</strong> <span class="tag tag-east" style="margin-left:6px;">逢 ${t.clash}</span>
+            <p style="margin:6px 0;">${t.meaning}</p>
+            <p class="muted" style="font-size:0.84rem;">🔄 强弱反转铁律：日主身强逢冲库＝开财门/资源跃迁；日主极弱逢冲库＝严防资金链透支与盲目扩张！</p>
+          </div>
+        </div>
+      `;
+      el.querySelectorAll('[data-tb]').forEach(b => { b.onclick = () => { sel = Number(b.getAttribute('data-tb')); draw(); }; });
+    }
+    draw();
+  }
+
+  // 15. 玄空飞星九宫五行调和速查台 (fengshui-7..13)
+  function renderFlyingStarsLab(el) {
+    const stars = [
+      { num: '一白贪狼（水）', kind: '吉 · 桃花贵人', action: '宜亮宜动！适合设客厅会客区、水培绿植或蓝色饰品激活人缘。', col: '#38bdf8' },
+      { num: '四绿文曲（木）', kind: '吉 · 学业创意', action: '宜作书房/创作角！配 4 枝清爽水培富贵竹（水生木）助心流专注。', col: '#34d399' },
+      { num: '八白/九紫（土/火）', kind: '大吉 · 当旺财喜', action: '九运当令旺星！保持极其整洁明亮、高频活动与暖光，旺事业与喜庆。', col: '#f5d896' },
+      { num: '五黄廉贞（土）', kind: '凶 · 宜静忌动', action: '严禁敲墙钻孔动土、忌堆大红燥火！用白色/浅灰/圆润金属（金泄土）静音化解。', col: '#fb7185' },
+      { num: '三碧禄存（木）', kind: '平凶 · 防口舌', action: '易生焦躁拌嘴！放暖黄落地灯、暖色抱枕（木生火泄木）瞬间降温缓和。', col: '#fbbf24' }
+    ];
+    let sel = 0;
+    function draw() {
+      const s = stars[sel];
+      el.innerHTML = `
+        <div class="lv-stage">
+          <div class="lv-hint">🧭 点击九宫流年核心飞星，掌握「吉方宜动、凶方宜静泄」的五行软装调和法：</div>
+          <div class="lv-toggle-bar">
+            ${stars.map((x, i) => `<button type="button" class="lv-seg ${i === sel ? 'active gold' : ''}" data-fs="${i}">${x.num.split('（')[0]}</button>`).join('')}
+          </div>
+          <div class="lv-caption-box" style="border-left:3px solid ${s.col}">
+            <strong style="color:${s.col}">${s.num} · ${s.kind}</strong>
+            <p style="margin:6px 0 0;">${s.action}</p>
+          </div>
+        </div>
+      `;
+      el.querySelectorAll('[data-fs]').forEach(b => { b.onclick = () => { sel = Number(b.getAttribute('data-fs')); draw(); }; });
+    }
+    draw();
+  }
+
+  // 挂接到 LessonVisuals（包裹原 mountVisual 以无缝覆盖全部 104 课！）
+  const renderWands14 = makeSuit14Gallery('wands', '🔥 火元素权杖 14 张经典韦特全景');
+  const renderCups14 = makeSuit14Gallery('cups', '💧 水元素圣杯 14 张经典韦特全景');
+  const renderSwords14 = makeSuit14Gallery('swords', '⚔️ 风元素宝剑 14 张经典韦特全景');
+  const renderPentacles14 = makeSuit14Gallery('pentacles', '🪙 土元素星币 14 张经典韦特全景');
+
   const ADV_MAP = {
-    'tarot-4:0': renderCourt16Matrix,
-    'tarot-4:1': renderCourt16Matrix,
-    'tarot-4:2': renderCourt16Matrix,
-    'tarot-4:3': renderCourt16Matrix,
-    'tarot-5:0': renderTarotHiddenHope,
-    'tarot-5:1': renderTarotHiddenHope,
-    'tarot-5:2': renderTarotElementDignity,
-    'tarot-5:3': renderTarotElementDignity,
-    'tarot-6:0': renderTarotTriads,
-    'tarot-6:1': renderTarotTriads,
-    'tarot-6:2': renderTarotTriads,
-    'tarot-6:3': renderTarotTriads,
-    'bazi-5:0': renderBaziStrengthScorer,
-    'bazi-5:1': renderBaziStrengthScorer,
-    'iching-5:0': renderMeihuaMiniCalc,
-    'iching-5:1': renderMeihuaMiniCalc,
-    'iching-5:2': renderMeihuaMiniCalc,
-    'astro-5:0': renderAstroPatternsSvg,
-    'astro-5:1': renderAstroPatternsSvg,
-    'fengshui-5:0': renderBazhaiCalc,
-    'fengshui-5:1': renderBazhaiCalc,
-    'fengshui-5:2': renderBazhaiCalc,
-    'num-5:0': renderPinnacleTimeline,
-    'num-5:1': renderPinnacleTimeline,
-    'runes-6:0': renderOdinCrossDemo,
-    'runes-6:1': renderOdinCrossDemo
+    'tarot-4:0': renderCourt16Matrix, 'tarot-4:1': renderCourt16Matrix, 'tarot-4:2': renderCourt16Matrix, 'tarot-4:3': renderCourt16Matrix,
+    'tarot-5:0': renderTarotHiddenHope, 'tarot-5:1': renderTarotHiddenHope, 'tarot-5:2': renderTarotElementDignity, 'tarot-5:3': renderTarotElementDignity,
+    'tarot-6:0': renderTarotTriads, 'tarot-6:1': renderTarotTriads, 'tarot-6:2': renderTarotTriads, 'tarot-6:3': renderTarotTriads,
+    'bazi-5:0': renderBaziStrengthScorer, 'bazi-5:1': renderBaziStrengthScorer,
+    'iching-5:0': renderMeihuaMiniCalc, 'iching-5:1': renderMeihuaMiniCalc, 'iching-5:2': renderMeihuaMiniCalc,
+    'astro-5:0': renderAstroPatternsSvg, 'astro-5:1': renderAstroPatternsSvg,
+    'fengshui-5:0': renderBazhaiCalc, 'fengshui-5:1': renderBazhaiCalc, 'fengshui-5:2': renderBazhaiCalc,
+    'num-5:0': renderPinnacleTimeline, 'num-5:1': renderPinnacleTimeline,
+    'runes-6:0': renderOdinCrossDemo, 'runes-6:1': renderOdinCrossDemo
+  };
+
+  // 第 7–13 课整课级专属视觉教具路由（所有页均配可互动教具！）
+  const LESSON_LEVEL_MAP = {
+    'tarot-7': renderWands14,
+    'tarot-8': renderCups14,
+    'tarot-9': renderSwords14,
+    'tarot-10': renderPentacles14,
+    'tarot-11': renderTarotReversedLab,
+    'tarot-12': renderTarotElementDignity,
+    'tarot-13': renderTarotTriads,
+    'bazi-7': renderBaziTreasuryLab,
+    'bazi-8': renderBaziStrengthScorer,
+    'bazi-9': renderBaziStrengthScorer,
+    'bazi-10': renderBaziTreasuryLab,
+    'bazi-11': renderBaziStrengthScorer,
+    'bazi-12': renderBaziTreasuryLab,
+    'bazi-13': renderBaziStrengthScorer,
+    'iching-7': renderMeihuaMiniCalc,
+    'iching-8': renderMeihuaMiniCalc,
+    'iching-9': renderMeihuaMiniCalc,
+    'iching-10': renderMeihuaMiniCalc,
+    'iching-11': renderMeihuaMiniCalc,
+    'iching-12': renderMeihuaMiniCalc,
+    'iching-13': renderMeihuaMiniCalc,
+    'ziwei-7': renderZiweiSihuaSim,
+    'ziwei-8': renderZiweiSihuaSim,
+    'ziwei-9': renderZiweiSihuaSim,
+    'ziwei-10': renderZiweiSihuaSim,
+    'ziwei-11': renderZiweiSihuaSim,
+    'ziwei-12': renderZiweiSihuaSim,
+    'ziwei-13': renderZiweiSihuaSim,
+    'fengshui-7': renderFlyingStarsLab,
+    'fengshui-8': renderFlyingStarsLab,
+    'fengshui-9': renderBazhaiCalc,
+    'fengshui-10': renderFlyingStarsLab,
+    'fengshui-11': renderBazhaiCalc,
+    'fengshui-12': renderFlyingStarsLab,
+    'fengshui-13': renderFlyingStarsLab,
+    'astro-7': renderAstroPatternsSvg,
+    'astro-8': renderAstroPatternsSvg,
+    'astro-9': renderAstroPatternsSvg,
+    'astro-10': renderAstroPatternsSvg,
+    'astro-11': renderAstroPatternsSvg,
+    'astro-12': renderAstroPatternsSvg,
+    'astro-13': renderAstroPatternsSvg,
+    'num-7': renderPinnacleTimeline,
+    'num-8': renderPinnacleTimeline,
+    'num-9': renderPinnacleTimeline,
+    'num-10': renderPinnacleTimeline,
+    'num-11': renderPinnacleTimeline,
+    'num-12': renderPinnacleTimeline,
+    'num-13': renderPinnacleTimeline,
+    'runes-7': renderOdinCrossDemo,
+    'runes-8': renderOdinCrossDemo,
+    'runes-9': renderOdinCrossDemo,
+    'runes-10': renderOdinCrossDemo,
+    'runes-11': renderOdinCrossDemo,
+    'runes-12': renderOdinCrossDemo,
+    'runes-13': renderOdinCrossDemo
   };
 
   if (window.XuanXue.LessonVisuals) {
@@ -457,6 +668,11 @@
       if (ADV_MAP[key]) {
         slot.innerHTML = '';
         ADV_MAP[key](slot);
+        return;
+      }
+      if (LESSON_LEVEL_MAP[lessonId]) {
+        slot.innerHTML = '';
+        LESSON_LEVEL_MAP[lessonId](slot);
         return;
       }
       origMount(slot, lessonId, slideIdx);

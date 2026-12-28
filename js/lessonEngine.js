@@ -74,7 +74,8 @@
       correctCount: 0,
       quizAnswered: false,
       matchState: null,
-      completionResult: null
+      completionResult: null,
+      transferTab: 'both' // 'both' | 'base' | 'twist'
     };
 
     function initMatchState(q) {
@@ -127,6 +128,33 @@
                 </div>
               `).join('')}
             </div>
+
+            ${slide.transfer ? `
+              <div class="transfer-lab-box fade-in">
+                <div class="tl-head">
+                  <div class="tl-title">🔄 举一反三 · 变式对比推演</div>
+                  <div class="tl-tabs">
+                    <button type="button" class="tl-tab ${session.transferTab === 'both' ? 'active' : ''}" data-ttab="both">双栏对照</button>
+                    <button type="button" class="tl-tab ${session.transferTab === 'base' ? 'active' : ''}" data-ttab="base">原题情境</button>
+                    <button type="button" class="tl-tab ${session.transferTab === 'twist' ? 'active' : ''}" data-ttab="twist">⚡ 变量翻转</button>
+                  </div>
+                </div>
+                <div class="tl-grid ${session.transferTab === 'both' ? 'two-col' : 'single-col'}">
+                  ${session.transferTab !== 'twist' ? `
+                    <div class="tl-card tl-base">
+                      <span class="tl-badge">📌 原题基准</span>
+                      <p>${escapeHtml(slide.transfer.base)}</p>
+                    </div>
+                  ` : ''}
+                  ${session.transferTab !== 'base' ? `
+                    <div class="tl-card tl-twist">
+                      <span class="tl-badge twist">⚡ 换一个变量瞬间翻转</span>
+                      <p>${escapeHtml(slide.transfer.twist)}</p>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            ` : ''}
 
             ${slide.mnemonic ? `
               <div class="callout callout-gold">
@@ -345,12 +373,14 @@
         if (prev) prev.onclick = () => {
           if (session.slideIdx > 0) {
             session.slideIdx--;
+            session.transferTab = 'both';
             draw();
           }
         };
         if (next) next.onclick = () => {
           if (session.slideIdx < lesson.slides.length - 1) {
             session.slideIdx++;
+            session.transferTab = 'both';
           } else {
             session.phase = 'quiz';
             session.quizIdx = 0;
@@ -359,6 +389,12 @@
           }
           draw();
         };
+        container.querySelectorAll('[data-ttab]').forEach(btn => {
+          btn.onclick = () => {
+            session.transferTab = btn.getAttribute('data-ttab');
+            draw();
+          };
+        });
       } else if (session.phase === 'quiz') {
         const q = lesson.quizzes[session.quizIdx];
 

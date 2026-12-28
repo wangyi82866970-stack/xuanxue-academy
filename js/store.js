@@ -8,10 +8,11 @@
 
   const RANKS = [
     { minXp: 0, title: '星尘学徒', badge: '✦', desc: '初窥门径，正在建立东西方符号直觉' },
-    { minXp: 200, title: '观象入室', badge: '☽', desc: '掌握底层五行与元素规律，开始自主推演' },
-    { minXp: 550, title: '推演行者', badge: '◈', desc: '熟悉卦象、牌阵与星盘结构，能拆解常见议题' },
-    { minXp: 1000, title: '易星通悟', badge: '❂', desc: '融会东西方脉络，具备独立复盘与判读能力' },
-    { minXp: 1600, title: '秘境导师', badge: '✧', desc: '贯通八大体系核心逻辑，以理观象，破迷开悟' }
+    { minXp: 250, title: '观象入室', badge: '☽', desc: '掌握底层五行与元素规律，开始自主推演' },
+    { minXp: 700, title: '推演行者', badge: '◈', desc: '熟悉卦象、牌阵与星盘结构，能拆解常见议题' },
+    { minXp: 1500, title: '易星通悟', badge: '❂', desc: '融会东西方脉络，具备独立复盘与判读能力' },
+    { minXp: 3000, title: '变式断师', badge: '⚖', desc: '擅长举一反三与多步综合断案，洞悉变量翻转' },
+    { minXp: 5500, title: '秘境大宗师', badge: '✧', desc: '贯通八大体系百课百案，以理观象，破迷开悟' }
   ];
 
   const DEFAULT_STATE = {
@@ -93,14 +94,16 @@
     const checks = {
       first_lesson: doneIds.length >= 1,
       east_west_bridge: doneEast >= 1 && doneWest >= 1,
-      stage1_clear: doneIds.filter(id => id.startsWith('bazi-') || id.startsWith('tarot-')).length >= 4,
+      stage1_clear: doneIds.filter(id => id.startsWith('bazi-') || id.startsWith('tarot-')).length >= 6,
       sandbox_explorer: sandboxCount >= 3,
       sandbox_master: sandboxCount >= 7,
       practitioner: journalCount >= 1,
       case_solver: caseCount >= 3,
-      case_master: caseCount >= 12,
-      scholar_12: doneIds.length >= 24,
-      grand_master: doneIds.length >= 48
+      case_master: caseCount >= 20,
+      transfer_adept: caseCount >= 50,
+      case_legend: caseCount >= 100,
+      scholar_12: doneIds.length >= 52,
+      grand_master: doneIds.length >= 104
     };
 
     data.BADGES.forEach(b => {

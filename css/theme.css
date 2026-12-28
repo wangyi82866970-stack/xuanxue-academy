@@ -311,8 +311,10 @@ button, input, select, textarea {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, rgba(129, 140, 248, 0.92), rgba(79, 209, 197, 0.86));
-  color: #070d1c;
+  background: linear-gradient(135deg, #a5b4fc 0%, #5eead4 100%);
+  color: #060b18;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(94, 234, 212, 0.22);
 }
 
 .btn-primary:hover:not(:disabled) {
